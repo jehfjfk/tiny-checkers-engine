@@ -4,7 +4,21 @@
 [![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/jehfjfk/tiny-checkers-engine/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 [![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/jehfjfk/tiny-checkers-engine/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
-A deterministic English draughts (checkers) engine squeezed into 3,694 bytes of Python. Negamax alpha-beta search with iterative deepening on a fixed node budget of 3,000 nodes per move, quiescence that plays through every forced capture before evaluating, and an evaluation of material (man 100, king 300), rank advancement, centre control, back-rank guard and endgame material scaling. Pure Python 3 standard library; no clocks, no randomness, no model calls — the same position always produces the same move, so live and replay trials agree move for move.
+A checkers bot for the make.fun tiny-checkers contest, packed into
+a single Python file that fits the 4 KB entry cap.
+
+## How it plays
+
+Search is negamax alpha-beta over a fixed budget of 16,000 nodes
+per move. A transposition table keeps bound flags and best moves,
+the root reorders moves by principal variation, and forced captures
+are played through before any position is scored. The budget counts
+nodes, never seconds, so a position always yields the same move in
+live play and on replay.
+
+Scoring weighs material first (man 100, king 170), then advancement,
+centre control, mobility and back-rank guard terms, tuned in local
+matches against a depth-7 baseline.
 
 ## Run it
 
@@ -12,7 +26,12 @@ A deterministic English draughts (checkers) engine squeezed into 3,694 bytes of 
 MAKEFUN_ENV_URL=http://127.0.0.1:8080 python3 main.py
 ```
 
-The engine plays through the make.fun environment over HTTP: it polls `POST /game` for the position in play and answers with one of the position's legal moves via `POST /move`. Point `MAKEFUN_ENV_URL` at a running env (the competition kit's `program/env/server.mjs`) and the engine plays a full trial on its own.
+The bot talks to the contest env over HTTP: it polls `POST /game`
+for the position in play and answers through `POST /move`. Point
+`MAKEFUN_ENV_URL` at a running env and it plays a full trial alone.
+
+Python 3.13 standard library only. No model calls, no randomness,
+no clocks.
 
 ---
 
